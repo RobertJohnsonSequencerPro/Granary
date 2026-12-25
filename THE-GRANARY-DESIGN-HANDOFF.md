@@ -1,6 +1,6 @@
 # The Granary: design handoff
 
-Planning notes from the conversations on December 24 and 25, 2026. This is a record of the direction so far, not a finished specification. No game code has been written as part of this planning discussion.
+Planning notes from the conversations on December 24 and 25, 2026. This is a record of the direction so far, not a finished specification. An initial experimental simulation and text-oriented browser interface now exist; see [README.md](README.md) for what is implemented and how to run it.
 
 ## 1. The concept
 
@@ -219,7 +219,7 @@ The prototype should prioritize the simulation, story foundations, and early cha
 
 ## 13. Proposed development sequence
 
-This is a working sequence, not authorization to start coding:
+This is the working sequence:
 
 1. **Finish the design of the first scenario.** Define the actors, geography, objectives, initial conditions, seasonal decisions, and the information each actor can access.
 2. **Specify the simulation rules.** Work out grain flows, water and maintenance, reports and uncertainty, political influence, evidence, and consequences. Decide which concepts are essential for the first playable slice.
@@ -228,7 +228,7 @@ This is a working sequence, not authorization to start coding:
 5. **Playtest and tune the 12-season scenario.** Look for meaningful tradeoffs, understandable uncertainty, plausible character responses, and a challenging but achievable political objective.
 6. **Expand later.** Richer characters and writing, artwork, maps and animation, more extensive political and succession systems, and potentially agentic correspondence can follow.
 
-This sequence and the breadth of the first slice are still subject to discussion. No implementation, testing, framework selection, or asset production has started.
+The first experimental simulation and minimal browser interface have been implemented with provisional rules. The full political endgame and several other planned mechanics remain to be developed; see the README for the current boundaries. The remaining sequence and breadth of the first slice are still subject to discussion.
 
 ## 14. Open questions for the next session
 
@@ -250,4 +250,4 @@ This sequence and the breadth of the first slice are still subject to discussion
 
 ## 15. Suggested way to resume
 
-Develop the three kings' starting circumstances and work through one illustrative season: reports received, grain and water decisions, a letter or political action, and how different kings and officials respond. Use that example to identify the minimum rules needed before committing to formulas or implementation.
+Playtest the experimental simulation and its provisional formulas. Then develop the political decisions and information-gathering actions needed to connect the seasonal economy to the planned scenario outcomes.

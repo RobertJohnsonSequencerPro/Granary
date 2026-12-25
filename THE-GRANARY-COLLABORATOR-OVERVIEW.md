@@ -35,7 +35,7 @@ Kings have their own interests and beliefs, and can publicly protest imperial ac
 
 ## Development direction
 
-The first playable version is planned as a **text-oriented browser game using TypeScript**, with the simulation separated from its interface. It will combine a simplified grain-and-canal economy with politics, rather than developing either in isolation. Players would assemble letters from authored statements rather than rely on AI-generated writing. The initial focus is a compelling simulation and the foundations of the story and characters, not polished visuals. Officials form a fixed cast initially; appointments, dismissals, and officials' leverage over the emperor are deferred.
+An initial **text-oriented browser prototype using TypeScript** combines a simplified grain-and-canal economy with basic political reactions. The simulation is separated from its interface. The full political endgame and letters are not implemented yet; the plan is for players to assemble letters from authored statements rather than rely on AI-generated writing. The initial focus is a compelling simulation and the foundations of the story and characters, not polished visuals. Officials are planned as a fixed cast initially; appointments, dismissals, and officials' leverage over the emperor are deferred.
 
 Maps, animation, richer writing, and potentially agentic character communications are later possibilities. The army exists as a source of implied force and intimidation, but direct military control is not planned for early versions.
 

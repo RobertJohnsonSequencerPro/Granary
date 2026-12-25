@@ -1,0 +1,247 @@
+import { describe, expect, it } from 'vitest';
+import {
+  beginSeason,
+  createGame,
+  fundSeason,
+  getView,
+  resolveShortfall,
+  respondToHarvest,
+} from './simulation';
+import type { Amounts, Game } from './simulation';
+
+const noRelief: Amounts = { upstream: 0, independent: 0, downstream: 0 };
+
+function advance(game: Game): void {
+  beginSeason(game, game.policy);
+  if (game.phase === 'shortfall') fundSeason(game, game.policy.priority);
+  if (game.phase === 'harvest-relief') respondToHarvest(game, noRelief);
+}
+
+describe('the seasonal simulation', () => {
+  it('runs twelve seasons reproducibly with harvests every second season', () => {
+    const first = createGame(42);
+    const second = createGame(42);
+    const harvests: number[] = [];
+    for (let season = 1; season <= 12; season++) {
+      for (const game of [first, second]) {
+        beginSeason(game, game.policy);
+        if (game.phase === 'shortfall') fundSeason(game, game.policy.priority);
+        if (game.phase === 'harvest-relief') {
+          if (game === first) harvests.push(season);
+          respondToHarvest(game, noRelief);
+        }
+      }
+      expect(getView(first)).toEqual(getView(second));
+      expect(first.grain).toBeGreaterThanOrEqual(0);
+    }
+    expect(harvests).toEqual([2, 4, 6, 8, 10, 12]);
+    expect(first.phase).toBe('finished');
+    expect(() => advance(first)).toThrow('Finish the current decision');
+  });
+
+  it('keeps severe early water shortage consequential at the next harvest', () => {
+    const steady = createGame(9);
+    const drought = createGame(9);
+    steady.policy.water = { upstream: 5, independent: 3, downstream: 2 };
+    drought.policy.water = { upstream: 7, independent: 3, downstream: 0 };
+    steady.policy.tax.downstream = 0;
+    drought.policy.tax.downstream = 0;
+    advance(steady);
+    advance(drought);
+    drought.policy.water = { upstream: 3, independent: 3, downstream: 4 };
+    beginSeason(steady, steady.policy);
+    beginSeason(drought, drought.policy);
+    expect(steady.phase).toBe('harvest-relief');
+    expect(drought.phase).toBe('harvest-relief');
+    expect(drought.kingdoms.downstream.grain).toBeLessThan(steady.kingdoms.downstream.grain);
+  });
+
+  it('collects tax on a potentially false report without exposing the actual harvest', () => {
+    const game = createGame(8);
+    game.policy.administration = 0;
+    advance(game);
+    const grainBefore = game.kingdoms.upstream.grain;
+    beginSeason(game, game.policy);
+    const report = game.reports.find((item) => item.startsWith('Upstream: the king reports'));
+    expect(report).toBeDefined();
+    const match = report?.match(/harvest of ([\d.]+) and pays ([\d.]+)/);
+    expect(match).not.toBeNull();
+    const declared = Number(match?.[1]);
+    const paid = Number(match?.[2]);
+    const actual = Math.round((game.kingdoms.upstream.grain - grainBefore + paid) * 10) / 10;
+    expect(paid).toBeCloseTo(Math.round(declared * 0.25 * 10) / 10);
+    expect(actual).toBeGreaterThan(declared);
+    expect(report).toContain('does not prove the report true or false');
+    expect(JSON.stringify(getView(game))).not.toContain('"grain"');
+  });
+
+  it('provides estimates that contain the reserves without revealing their exact midpoint', () => {
+    let nonCentered = false;
+    for (let seed = 0; seed < 10; seed++) {
+      const game = createGame(seed);
+      advance(game);
+      const report = game.reports.find((item) => item.includes('estimates imperial reserves'));
+      const match = report?.match(/at ([\d.]+)-([\d.]+) measures/);
+      expect(match).toBeTruthy();
+      const low = Number(match?.[1]);
+      const high = Number(match?.[2]);
+      expect(game.grain).toBeGreaterThanOrEqual(low);
+      expect(game.grain).toBeLessThanOrEqual(high);
+      if (Math.abs((low + high) / 2 - game.grain) > 0.1) nonCentered = true;
+    }
+    expect(nonCentered).toBe(true);
+  });
+
+  it('allows additional relief after tax and reports but before food consumption', () => {
+    const game = createGame(42);
+    game.kingdoms.downstream.grain = 4;
+    advance(game);
+    expect(game.kingdoms.downstream.grain).toBe(0);
+    beginSeason(game, game.policy);
+    expect(game.phase).toBe('harvest-relief');
+    const before = game.kingdoms.downstream.grain;
+    respondToHarvest(game, { ...noRelief, downstream: 2 });
+    expect(game.kingdoms.downstream.grain).toBeCloseTo(Math.max(0, before + 2 - 4));
+    expect(game.reports.some((message) => message.includes('Additional relief: Downstream received 2'))).toBe(true);
+  });
+
+  it('retains completed seasonal reports for comparison', () => {
+    const game = createGame(42);
+    advance(game);
+    expect(getView(game).history).toHaveLength(1);
+    const firstReports = getView(game).history[0]?.reports;
+    beginSeason(game, game.policy);
+    expect(getView(game).history).toHaveLength(1);
+    respondToHarvest(game, noRelief);
+    expect(getView(game).history).toHaveLength(2);
+    expect(getView(game).history[0]?.reports).toEqual(firstReports);
+  });
+
+  it('reports partial additional relief if the granary cannot meet the request', () => {
+    const game = createGame(42);
+    advance(game);
+    beginSeason(game, game.policy);
+    expect(game.phase).toBe('harvest-relief');
+    game.grain = 1;
+    respondToHarvest(game, { ...noRelief, downstream: 3 });
+    expect(game.grain).toBe(0);
+    expect(game.reports.some((message) => message.includes('Downstream received 1 of 3 requested'))).toBe(true);
+  });
+
+  it('makes routine maintenance affect canal condition', () => {
+    const maintained = createGame(42);
+    const neglected = createGame(42);
+    maintained.policy.project = 'stabilize';
+    neglected.policy.project = 'stabilize';
+    neglected.policy.maintenance = 0;
+    advance(maintained);
+    advance(neglected);
+    expect(maintained.canalCondition).toBeGreaterThan(neglected.canalCondition);
+  });
+
+  it('continues a newly started storage project without repeating its start order', () => {
+    const game = createGame(42);
+    game.grain = 100;
+    game.policy.project = 'stabilize';
+    advance(game);
+    game.policy.project = 'start-storage';
+    advance(game);
+    expect(game.projects[1].status).toBe('active');
+    expect(game.policy.project).toBe('work');
+    advance(game);
+    expect(game.projects[1].status).toBe('complete');
+  });
+
+  it('allows funding priorities to change when a shortfall is discovered', () => {
+    const reliefFirst = createGame(42);
+    const canalsFirst = createGame(42);
+    for (const game of [reliefFirst, canalsFirst]) {
+      game.grain = 2;
+      game.policy.relief.downstream = 2;
+      game.policy.maintenance = 0;
+      game.policy.administration = 0;
+      game.policy.army = 0;
+      beginSeason(game, game.policy);
+      expect(game.phase).toBe('shortfall');
+    }
+    fundSeason(reliefFirst, ['relief', 'canals', 'government']);
+    fundSeason(canalsFirst, ['canals', 'relief', 'government']);
+    expect(reliefFirst.canalCondition).toBeLessThan(canalsFirst.canalCondition);
+    expect(reliefFirst.projects[0].status).toBe('damaged');
+    expect(canalsFirst.projects[0].status).toBe('stable');
+    expect(reliefFirst.reports.some((message) => message.includes('serious damage'))).toBe(true);
+    expect(canalsFirst.reports.some((message) => message.includes('stabilized for 1 grain'))).toBe(true);
+    expect(reliefFirst.grain).toBeGreaterThanOrEqual(0);
+    expect(canalsFirst.grain).toBeGreaterThanOrEqual(0);
+  });
+
+  it('lets the emperor revise commitments after a funding shortfall', () => {
+    const game = createGame(42);
+    game.grain = 2;
+    game.policy.administration = 0;
+    game.policy.army = 0;
+    game.policy.maintenance = 0;
+    game.policy.relief.downstream = 2;
+    beginSeason(game, game.policy);
+    expect(game.phase).toBe('shortfall');
+    resolveShortfall(game, { ...game.policy, relief: noRelief, project: 'stabilize' });
+    expect(game.projects[0].status).toBe('stable');
+    expect(game.policy.relief.downstream).toBe(0);
+    expect(game.reports.some((message) => message.includes('stabilized for 1 grain'))).toBe(true);
+  });
+
+  it('keeps abandoned work damaged until it is funded and stabilized', () => {
+    const game = createGame(42);
+    game.grain = 0;
+    game.policy.administration = 0;
+    game.policy.army = 0;
+    game.policy.maintenance = 0;
+    advance(game);
+    expect(game.projects[0].status).toBe('damaged');
+    const condition = game.canalCondition;
+    game.policy.project = 'leave';
+    advance(game);
+    expect(game.projects[0].status).toBe('damaged');
+    expect(game.canalCondition).toBeLessThan(condition);
+    game.grain = 1;
+    game.policy.project = 'stabilize';
+    advance(game);
+    expect(game.projects[0].status).toBe('stable');
+  });
+
+  it('treats coordinated public protests as a tendency, not evidence of an alliance', () => {
+    const game = createGame(42);
+    game.kingdoms.independent.alignment = 70;
+    game.policy.water = { upstream: 3, independent: 3, downstream: 4 };
+    advance(game);
+    expect(game.lastProtests).toContain('Upstream');
+    expect(game.lastProtests).toContain('Independent');
+    expect(game.reports.some((message) => message.includes('do not prove an alliance'))).toBe(true);
+  });
+
+  it('lets the independent king interpret public protests and fear strong forces', () => {
+    const quiet = createGame(42);
+    const protested = createGame(42);
+    const intimidating = createGame(42);
+    protested.lastProtests = ['Downstream'];
+    intimidating.policy.army = 4;
+    advance(quiet);
+    advance(protested);
+    advance(intimidating);
+    expect(protested.kingdoms.independent.perceivedAbility)
+      .toBeLessThan(quiet.kingdoms.independent.perceivedAbility);
+    expect(intimidating.kingdoms.independent.perceivedAbility)
+      .toBeGreaterThan(quiet.kingdoms.independent.perceivedAbility);
+    expect(intimidating.kingdoms.independent.trust).toBeLessThan(quiet.kingdoms.independent.trust);
+  });
+
+  it('rejects invalid policies before advancing the season', () => {
+    const game = createGame();
+    const invalid = structuredClone(game.policy);
+    invalid.water.upstream = 9;
+    expect(() => beginSeason(game, invalid)).toThrow('must add up to exactly 10');
+    expect(game.season).toBe(1);
+    expect(game.phase).toBe('policy');
+    expect(game.kingdoms.upstream.waterHistory).toEqual([]);
+  });
+});
