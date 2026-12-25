@@ -3,6 +3,7 @@ import {
   beginSeason,
   createGame,
   fundSeason,
+  getDeveloperView,
   getView,
   resolveShortfall,
   respondToHarvest,
@@ -188,6 +189,65 @@ describe('the seasonal simulation', () => {
     expect(game.projects[0].status).toBe('stable');
     expect(game.policy.relief.downstream).toBe(0);
     expect(game.reports.some((message) => message.includes('stabilized for 1 grain'))).toBe(true);
+  });
+
+  it('records and exposes calculations without changing the game or normal player view', () => {
+    const observed = createGame(42);
+    const control = createGame(42);
+    const initial = getDeveloperView(observed);
+    expect(initial.current.imperialGrain).toBe(observed.grain);
+    expect(initial.calculations).toEqual([]);
+    initial.current.kingdoms.upstream.grain = 999;
+    expect(observed.kingdoms.upstream.grain).not.toBe(999);
+
+    advance(observed);
+    advance(control);
+    const developer = getDeveloperView(observed);
+    const entries = developer.calculations[0]?.entries ?? [];
+    expect(entries.some((entry) => entry.stage === 'Water')).toBe(true);
+    expect(entries.some((entry) => entry.stage === 'Funding')).toBe(true);
+    expect(entries.some((entry) => entry.stage === 'Food and beliefs')).toBe(true);
+    expect(entries.some((entry) => entry.stage === 'Granary losses')).toBe(true);
+    expect(entries.find((entry) => entry.stage === 'Closing state')?.detail)
+      .toContain(`Imperial grain = ${observed.grain}`);
+    expect(JSON.stringify(getView(observed))).not.toContain('Granary losses');
+    getDeveloperView(observed);
+    expect(observed.seed).toBe(control.seed);
+    expect(getView(observed)).toEqual(getView(control));
+  });
+
+  it('keeps harvest calculations visible while awaiting relief and archives them afterward', () => {
+    const game = createGame(8);
+    game.policy.administration = 0;
+    advance(game);
+    beginSeason(game, game.policy);
+    const pending = getDeveloperView(game);
+    expect(pending.current.phase).toBe('harvest-relief');
+    const entries = pending.calculations[1]?.entries ?? [];
+    expect(entries.some((entry) => entry.stage === 'Harvest' && entry.detail.includes('upstream'))).toBe(true);
+    expect(entries.some((entry) => entry.stage === 'Tax' && entry.detail.includes('underreported = true'))).toBe(true);
+    expect(entries.some((entry) => entry.stage === 'Food and beliefs')).toBe(false);
+    respondToHarvest(game, noRelief);
+    expect(getDeveloperView(game).calculations[1]?.entries.some((entry) => entry.stage === 'Food and beliefs')).toBe(true);
+    expect(getDeveloperView(game).calculations).toHaveLength(2);
+  });
+
+  it('records revised funding decisions and project consequences during shortfalls', () => {
+    const game = createGame(42);
+    game.grain = 2;
+    game.policy.administration = 0;
+    game.policy.army = 0;
+    game.policy.maintenance = 0;
+    game.policy.relief.downstream = 2;
+    beginSeason(game, game.policy);
+    expect(game.phase).toBe('shortfall');
+    expect(getDeveloperView(game).calculations[0]?.entries.some(
+      (entry) => entry.stage === 'Funding plan' && entry.detail.includes('shortfall = true'),
+    )).toBe(true);
+    resolveShortfall(game, { ...game.policy, relief: noRelief, project: 'stabilize' });
+    const entries = getDeveloperView(game).calculations[0]?.entries ?? [];
+    expect(entries.some((entry) => entry.detail.includes('Shortfall response: revised orders'))).toBe(true);
+    expect(entries.some((entry) => entry.stage === 'Canal project' && entry.detail.includes('"status":"stable"'))).toBe(true);
   });
 
   it('keeps abandoned work damaged until it is funded and stabilized', () => {

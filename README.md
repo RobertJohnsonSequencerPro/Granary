@@ -20,6 +20,8 @@ npm run build
 
 Games exist only in the browser's memory and are lost on refresh. A new game with the same seed and decisions reproduces the same results.
 
+For development, expand **Developer calculations** to inspect line charts, true state, and the recorded calculations and random draws for each season. Use the chart-group selector to switch between grain, water, canals, and politics; charts with measurements include a data table. Season 0 is the initial state. Closing-state measurements appear after a season completes, while water, harvest, and funding measurements appear when resolved. This panel reveals information normally hidden from the player, but opening or closing it does not change the simulation. Traces and charts are kept only for the current game and begin with the first season played after starting it.
+
 ## Playing the experiment
 
 - The experiment lasts 12 seasons; harvests and taxes occur in seasons 2, 4, 6, 8, 10, and 12. People need food every season.

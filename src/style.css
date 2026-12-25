@@ -26,3 +26,18 @@ li { margin-bottom: 0.4rem; }
 .error { background: #ffe5df; border: 1px solid #a93c2c; border-radius: 0.25rem; color: #7d2014; margin-bottom: 1rem; padding: 0.75rem; }
 .restart form { align-items: end; display: flex; flex-wrap: wrap; gap: 1rem; }
 .restart p { font-size: 0.9rem; }
+.developer-panel summary { cursor: pointer; font-weight: bold; }
+.developer-panel pre { background: #f4eddd; overflow: auto; padding: 1rem; }
+.developer-panel li { overflow-wrap: anywhere; }
+.line-chart { border: 1px solid #d5c6a9; border-radius: 0.3rem; margin: 1rem 0; padding: 1rem; }
+.line-chart h4 { margin: 0; }
+.line-chart p { margin: 0.4rem 0; }
+.line-chart svg { display: block; height: auto; max-width: 100%; width: 100%; }
+.line-chart svg text { fill: #2f251c; font-family: Georgia, serif; font-size: 11px; }
+.chart-grid { stroke: #c9bba5; stroke-width: 1; }
+.chart-axes { font-size: 0.85rem; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; list-style: none; padding: 0; }
+.chart-legend li { align-items: center; display: flex; gap: 0.4rem; margin: 0; }
+.chart-swatch { border-top: 3px solid; display: inline-block; width: 1.5rem; }
+.line-chart details { overflow-x: auto; }
+.line-chart caption { text-align: left; }

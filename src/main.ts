@@ -1,6 +1,7 @@
 import {
   beginSeason,
   createGame,
+  getDeveloperView,
   getView,
   KINGDOMS,
   NAMES,
@@ -8,6 +9,8 @@ import {
   respondToHarvest,
 } from './simulation';
 import type { Amounts, FundingCategory, Game, Policy, ProjectOrder } from './simulation';
+import { CHART_GROUPS, getCharts, renderLineChart } from './charts';
+import type { ChartGroup } from './charts';
 import './style.css';
 
 const root = document.querySelector<HTMLDivElement>('#app');
@@ -16,6 +19,8 @@ if (!root) throw new Error('The application container was not found.');
 let game: Game = createGame();
 let startingSeed = 42;
 let errorMessage = '';
+let developerPanelOpen = false;
+let chartGroup: ChartGroup = 'grain';
 
 function requiredForm(id: string): HTMLFormElement {
   const form = document.querySelector<HTMLFormElement>(id);
@@ -237,6 +242,12 @@ function render(): void {
         ${view.phase === 'harvest-relief' ? reliefForm() : ''}
         ${view.phase === 'finished' ? '<p>The experiment has ended. Start a new game to try different policies.</p>' : ''}
       </section>
+      <section class="developer-panel">
+        <details id="developer-panel" ${developerPanelOpen ? 'open' : ''}>
+          <summary>Developer calculations (reveals hidden state)</summary>
+          <div id="developer-content"></div>
+        </details>
+      </section>
       <section class="restart">
         <form id="restart-form">
           <label>New game seed <input name="seed" type="number" min="0" max="4294967295" step="1" value="${startingSeed}" required></label>
@@ -250,7 +261,11 @@ function render(): void {
   const reports = document.querySelector<HTMLUListElement>('#reports');
   const projects = document.querySelector<HTMLUListElement>('#projects');
   const history = document.querySelector<HTMLDivElement>('#history');
-  if (!error || !reports || !projects || !history) throw new Error('The game view could not be rendered.');
+  const developerPanel = document.querySelector<HTMLDetailsElement>('#developer-panel');
+  const developerContent = document.querySelector<HTMLDivElement>('#developer-content');
+  if (!error || !reports || !projects || !history || !developerPanel || !developerContent) {
+    throw new Error('The game view could not be rendered.');
+  }
   error.textContent = errorMessage;
   for (const text of view.reports) {
     const item = document.createElement('li');
@@ -273,6 +288,77 @@ function render(): void {
     }
     history.append(heading, list);
   }
+
+  function renderDeveloperContent(): void {
+    if (!developerPanel || !developerContent) throw new Error('The developer panel could not be rendered.');
+    developerContent.replaceChildren();
+    if (!developerPanel.open) return;
+    const developer = getDeveloperView(game);
+    const warning = document.createElement('p');
+    warning.textContent = 'Development only: true reserves, hidden king beliefs, random draws, and actual calculations are shown below. This does not change the simulation.';
+    const chartsHeading = document.createElement('h3');
+    chartsHeading.textContent = 'Seasonal charts';
+    const chartsExplanation = document.createElement('p');
+    chartsExplanation.textContent = 'Season 0 is the initial state. Closing values appear after a season ends; event values appear when resolved.';
+    const chartLabel = document.createElement('label');
+    chartLabel.textContent = 'Chart group';
+    const chartSelect = document.createElement('select');
+    chartSelect.id = 'developer-chart-group';
+    for (const group of CHART_GROUPS) {
+      const option = document.createElement('option');
+      option.value = group.id;
+      option.textContent = group.label;
+      option.selected = group.id === chartGroup;
+      chartSelect.append(option);
+    }
+    chartLabel.append(chartSelect);
+    const charts = document.createElement('div');
+    charts.id = 'developer-charts';
+    function renderCharts(): void {
+      charts.replaceChildren(...getCharts(developer, chartGroup).map(renderLineChart));
+    }
+    chartSelect.addEventListener('change', () => {
+      const selected = CHART_GROUPS.find((group) => group.id === chartSelect.value);
+      if (!selected) throw new Error('The selected chart group is invalid.');
+      chartGroup = selected.id;
+      renderCharts();
+    });
+    renderCharts();
+    const currentHeading = document.createElement('h3');
+    currentHeading.textContent = 'Current hidden state';
+    const current = document.createElement('pre');
+    current.textContent = JSON.stringify(developer.current, null, 2);
+    const traceHeading = document.createElement('h3');
+    traceHeading.textContent = 'Calculation history';
+    developerContent.append(warning, chartsHeading, chartsExplanation, chartLabel, charts, currentHeading, current, traceHeading);
+    if (developer.calculations.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Calculations will appear after the first season begins.';
+      developerContent.append(empty);
+    }
+    for (const season of [...developer.calculations].reverse()) {
+      const section = document.createElement('details');
+      section.open = season === developer.calculations.at(-1);
+      const summary = document.createElement('summary');
+      summary.textContent = `Season ${season.season} (${season.entries.length} calculations)`;
+      const entries = document.createElement('ol');
+      for (const calculation of season.entries) {
+        const item = document.createElement('li');
+        const stage = document.createElement('strong');
+        stage.textContent = `${calculation.stage}: `;
+        item.append(stage, document.createTextNode(calculation.detail));
+        entries.append(item);
+      }
+      section.append(summary, entries);
+      developerContent.append(section);
+    }
+  }
+
+  developerPanel.addEventListener('toggle', () => {
+    developerPanelOpen = developerPanel.open;
+    renderDeveloperContent();
+  });
+  if (developerPanel.open) renderDeveloperContent();
 
   document.querySelector<HTMLFormElement>('#policy-form')?.addEventListener('submit', (event) => {
     event.preventDefault();
