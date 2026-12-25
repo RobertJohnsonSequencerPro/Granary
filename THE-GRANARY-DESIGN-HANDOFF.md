@@ -1,6 +1,6 @@
 # The Granary: design handoff
 
-Planning notes from the conversation on December 24, 2026. This is a record of the direction so far, not a finished specification. No game code has been written as part of this planning discussion.
+Planning notes from the conversations on December 24 and 25, 2026. This is a record of the direction so far, not a finished specification. No game code has been written as part of this planning discussion.
 
 ## 1. The concept
 
@@ -12,7 +12,7 @@ The setting is inspired by a real early civilization so there is material to dra
 
 ## 2. First scenario and objectives
 
-The working starting point is a **12-season scenario**, representing three years, with a handful of regional kings. The exact number of kings and the map remain open.
+The first playable slice is a **12-season scenario**, representing three years, starting with three regional kings for testing. Three may not provide enough political complexity; playtesting should establish whether the cast needs to grow. The draft cast comprises a powerful upstream king, a downstream king dependent on reliable water, and a third king with a more secure harvest who values independence. Their names, personalities, exact geography, and starting conditions remain to be designed.
 
 The emperor has two connected priorities:
 
@@ -25,18 +25,24 @@ Suppression may contain the king for a long time, but it does not resolve the un
 
 For the other kings to accept the outcome, they should believe their own thrones are more secure, their people are better provided for, and the deposed king had it coming. The outcome must *feel just* to them. How that acceptance is measured, whether all kings must accept it, and the exact victory and end-of-scenario rules remain to be designed.
 
+At the end of the scenario, severely weakening the powerful king can count as a **partial win** even if the king has not been removed. The relevant dimensions are lost support from other kings, lost wealth or access to resources, and lost territory or authority. The combination and thresholds that constitute severe weakening remain to be designed and tested. Full success remains the decisive removal, dispossession, and accepted redistribution described above.
+
+A successful plot by the powerful upstream king and the independent king to eliminate the downstream king and divide the spoils ends the scenario immediately in imperial defeat. This is a distinct political defeat condition; famine alone is not intended to cause immediate defeat.
+
+Such a plot takes time and cannot be kept entirely secret. Before it succeeds, the emperor should see indications of a deteriorating position, such as weakening influence, declining tax receipts, and the independent king withholding support for moves against the upstream king. The precise warning signals, timing, and available interventions remain to be designed; their interpretation can still be uncertain.
+
 Famine is a constant threat rather than a single scheduled event. In the first version, famine weakens the emperor and makes it harder to depose the powerful king while consolidating influence; it is not intended to cause immediate defeat simply by crossing an as-yet-unspecified threshold. In a fuller game, famine could lead to the spontaneous or externally assisted overthrow of regional kings, with their weak replacements tending to become puppets loyal to the powerful king. That succession mechanic is a future possibility, not a first-version requirement.
 
 ## 3. Seasonal play
 
-Play proceeds in seasons. Each season the emperor receives reports and counsel from multiple sources, digests them, and acts. A proposed cycle is:
+Play proceeds in seasons. Each season the emperor receives reports and counsel from multiple sources, digests them, and acts. The draft cycle is:
 
 1. Receive reports, correspondence, and counsel.
 2. Set or adjust policies, allocate resources, and issue administrative and political orders.
 3. Resolve production, consumption, administration, political actions, and their consequences.
 4. Receive the next set of observations and communications.
 
-The exact ordering, number of actions, decision limits, and timing of results are not settled. The cycle should expose meaningful tradeoffs and allow consequences to develop over multiple seasons.
+Policies persist between seasons and remain adjustable. The interface should encourage the player to focus on needed changes while leaving other policies in place. There is no planned general cap on policy changes, though individual actions may have costs or delayed effects where appropriate. The precise resolution order and timing of individual actions remain to be designed. The cycle should expose meaningful tradeoffs and allow consequences to develop over multiple seasons.
 
 ## 4. Grain, food security, and administration
 
@@ -66,6 +72,20 @@ Ministers report on canal condition and water sharing. Those reports can be inve
 
 The actual geography, network, seasonal water model, and precise relation between water and harvests are open design questions.
 
+### Investigation approaches
+
+The emperor needs a choice of investigation methods with different costs, visibility, access, and reliability. The following canal investigations are part of the current design direction:
+
+- **Imperial engineering survey:** The emperor funds a proper, overt survey. It cannot be done secretly and produces highly reliable findings, including the ability to distinguish deliberate damage from general decay.
+- **Covert spot checks:** Spies discreetly check flow rates to suggest where canals are underperforming. The checks are less reliable and may cost less; with luck, they may uncover evidence of deliberate damage. The powerful king is not automatically alerted, but spies may be discovered and executed under the pretense that they are brigands.
+- **King-funded delegation:** The emperor sends a small official delegation and demands that the king pay for a survey witnessed by the delegation. This is relatively inexpensive for the emperor, but alerts the king and gives the king an opportunity to control what the delegates see. They report their observations and whether access was insufficient to assess the canals properly. As an official delegation, they cannot be murdered.
+
+Comparable choices should be available for investigating grain production and tax reports, adapted to the subject rather than assumed to have identical findings. More subtle grain-production deception, such as misrepresenting which species was planted, is a possible later feature.
+
+Exact costs, discovery chances, investigation times, report formats, and how findings become evidence remain open. A low-reliability observation should communicate its limitations rather than present speculation as certainty.
+
+The powerful king's ability to resist or suborn an official delegation, and the emperor's ability to retaliate, should depend on their relative political influence. If the other kings support the powerful king, an attack over obstruction may be very difficult for the emperor. If those kings fear the emperor more than the powerful king, they may strengthen their alliance with the powerful king. The precise mechanics are not yet designed. A proper imperial survey is highly reliable when successfully conducted; resistance may prevent it or create a political confrontation, rather than automatically yielding full access.
+
 ## 6. Kings, influence, and force
 
 Regional kings have their own resources, interests, and political situations. Their behavior should not reduce to a single good/bad or loyal/disloyal switch. The envisioned influence engine can update factors such as:
@@ -79,6 +99,20 @@ Regional kings have their own resources, interests, and political situations. Th
 - Beliefs about the emperor, other kings, and relevant events.
 
 These are directions for the model, not a finalized list of numeric attributes or formulas. Kings' material conditions and their perceptions should matter. For example, a king who seems to be cheating may actually have suffered a poor harvest.
+
+The relationships between kings and the emperor, and among the kings themselves, likely need multiple dimensions rather than a single loyalty value. In particular, fear of the emperor and fear of the powerful king can affect which alliance a king chooses. How to represent these ties without making the first slice unnecessarily complex remains an open design question.
+
+For initial development, the agreed direction is an explicit influence model rather than a neural network: distinguish perceptions, update them as events occur, and let kings' personalities shape their decisions. The required dimensions and weights have not been settled. A learned model can be reconsidered later.
+
+Relative position matters as well as absolute welfare. A king might tolerate a policy that weakens all kings together, but resist one that leaves their own throne weaker relative to their peers, even if they are materially better off than before. Each king's perception of that risk can be shaped by personality and confidence in their ability to outmaneuver rivals. Confidence may be warranted by actual power or may be misplaced, for example by undervaluing a rival's advisors. The simulation should leave room for both rational and mistaken assessments without presuming that fear always leads to the same action.
+
+Kings distinguish the emperor's **perceived ability** to enforce a decree from her **perceived willingness** to do so. Their judgments can draw on their beliefs about the army, resources, other kings' support, past enforcement, and the material or political cost of acting. They update those beliefs from observations and reports, not from privileged access to the simulation's hidden truth. Apparent compliance may strengthen confidence; apparent defiance without visible enforcement may weaken it, even when the emperor is investigating covertly or reports are mistaken. A forceful response can demonstrate resolve while also increasing kings' fears for their own security. Personality and circumstances shape these interpretations; exact dimensions, updates, and formulas remain open.
+
+An illustrative decision: the emperor reduces the powerful upstream king's water allotment and assigns the difference to the downstream king. The independent king's allotment is unchanged. The independent king cares about the stability of the whole situation: if they believe the emperor can manage the tension, they tend to support the emperor. If they believe the upstream king can successfully ignore the decree, they seek to prevent upstream domination and may reduce tax payments to retain grain for their own protection.
+
+Possible responses include strengthening defenses, weakening the upstream king, or allying with the downstream king. An alliance with the upstream king to eliminate the downstream king and divide the spoils is a high-risk, high-reward possibility, unlikely unless other options look dire. Include that alliance and plan abstractly in the first slice, without tactical military control; if it succeeds, the emperor is defeated. It takes time and cannot be completely secret; the details of its mechanics, chances of success, warning signals, and intervention opportunities remain open. The other responses' exact implementation is also not yet specified.
+
+Kings must be able to protest the emperor's actions, and **all protests are public**. Both the presence and the absence of protest convey information to the emperor, although their meaning can depend on the king's motives and circumstances. When a less powerful king is falling under a powerful king's sway, the two tend to protest, or refrain from protesting, together. This is a tendency rather than a guarantee; how protests are delivered and how kings interpret and respond to one another remain to be designed.
 
 The emperor can use officials, spies, intimidation, and the suggestion of superior knowledge to discourage cheating and weaken the resolve of kings inclined to defy the throne. An army exists but is not directly usable or tactically controlled in early versions. Its implied threat supports the possibility of removing a king. Army spending could affect how intimidating it is, while competing with grain storage. The details and consequences of force remain to be designed.
 
@@ -142,23 +176,17 @@ An eventual agentic writing system might give verbal expression to the kings' ch
 
 ## 11. Imperial officials
 
-The user wants a **small number of named officials with their own interests**. Possible roles discussed were a canal minister, a granary overseer, and a chief of spies. These roles and the number of officials are examples, not a final cast.
+The first slice has a **small, fixed cast of named officials with their own interests**. Possible roles include a canal minister, a granary overseer, and a chief of spies; the final cast remains open. Their personalities and interests can appear in authored text, and their reports may be uncertain or unreliable.
 
-Officials may have responsibilities, personal interests, and relationships with kings. They can provide valuable reports, but corruption, competing interests, and the uncertainty of their information matter. A minister asked to falsify a report could gain knowledge that creates leverage over the emperor.
-
-It remains undecided whether the player can appoint or dismiss officials in the first version. Alternatives discussed:
-
-- Keep the initial cast fixed and allow orders and relationship management.
-- Allow appointments and dismissals, with the added need to design replacements and transitions.
-- Allow dismissal and replacement from a small predetermined pool.
-
-One proposed principle is that an official's knowledge should not disappear merely because they leave office. The user's preference about which aspects of official relationships are most interesting was not yet obtained; the last question on that subject was interrupted.
+Appointment, dismissal, and a developed system of officials using secrets as leverage are deferred. They are valuable possibilities, but would add a second political system before the central politics among the kings has been tested. If dismissal is added later, an official's knowledge should not simply disappear when they leave office.
 
 ## 12. Technology and prototype direction
 
 The chosen starting direction is **TypeScript for both the simulation and a browser-based interface**. The first interface should be simple and text-oriented; artwork, maps, and animation are later additions.
 
 The recommended architecture is to separate the simulation rules from presentation so they can be exercised independently and the interface can evolve. Reproducible random seeds were proposed to help investigate simulation outcomes. Specific libraries, frameworks, persistence, packaging, data formats, and deployment have not been chosen.
+
+The first slice should combine a simplified economy and politics, rather than building grain and canals alone first. It should include the three kings, shared canal, grain and taxes, uncertain reports, and a simplified political response. The draft also includes authored letters, investigations, patronage, pressure, and a path to depose the powerful king; their precise mechanics remain to be specified. More elaborate covert actions can be added incrementally.
 
 The prototype should prioritize the simulation, story foundations, and early character design rather than a polished aesthetic. Authored letters and textual reports can convey the world initially. A later graphical browser interface is compatible with this direction. A later move to a dedicated game engine is also possible, but may require interface work and translation of simulation code.
 
@@ -177,15 +205,15 @@ This sequence and the breadth of the first slice are still subject to discussion
 
 ## 14. Open questions for the next session
 
-- **Officials:** What should be most interesting about managing them—loyalty, appointments and replacement, secrets and leverage, or something else? Can they act against the emperor, and how independently?
-- **Scenario cast and geography:** How many kings and officials? Who is upstream or downstream, and which kingdoms share canal infrastructure?
+- **Officials:** Which named officials and report sources belong in the fixed first-slice cast, and how do their interests affect reports?
+- **Scenario cast and geography:** What are the three kings' names, personalities, starting circumstances, and exact relationships to the shared canal?
 - **Seasonal decisions:** What can the emperor do each season, in what order, and with what limits? When do decisions and reports take effect?
 - **Food and resource rules:** How are production, population needs, taxes, reserves, storage losses, maintenance, and resource transfers represented? Which details are essential at first?
 - **Famine and unrest:** How do they weaken the emperor, and how do those effects recover or compound without making famine an automatic immediate loss?
 - **Political legitimacy:** How do kings judge evidence, justice, safety, and benefits? How much agreement is necessary for the final outcome, and when is it assessed?
 - **Powerful king:** What covert coalition activity occurs over time, what evidence might exist, and how can the emperor slow or decisively end the threat?
 - **Influence and agency:** Which motivations are stable character traits, which change over time, and what actions can kings take independently?
-- **Reports and investigation:** How is uncertainty communicated? How do audits, spies, source credibility, conflicting reports, and discovery of deception work?
+- **Reports and investigation:** How are uncertainty and restricted access communicated? What are the costs, timing, detection risks, and evidentiary value of overt surveys, covert checks, and king-funded delegations for canals and grain production?
 - **Covert action:** Which reporting, evidence, rumor, and concealment options belong in the first playable slice, and what risks do they create?
 - **Bribes and patronage:** Is there a separate off-record reserve? What expectations do payments create, and how can secret transfers be detected?
 - **Letters:** How are authored statements combined, what counts as a commitment, and how can a recipient share or contest a letter?
@@ -194,4 +222,4 @@ This sequence and the breadth of the first slice are still subject to discussion
 
 ## 15. Suggested way to resume
 
-Continue the interrupted discussion about officials and what makes managing them interesting. Then choose a small scenario cast and work through one illustrative season: reports received, grain and water decisions, a letter or covert action, and how different kings and officials respond. Use that example to identify the minimum rules needed before committing to formulas or implementation.
+Develop the three kings' starting circumstances and work through one illustrative season: reports received, grain and water decisions, a letter or political action, and how different kings and officials respond. Use that example to identify the minimum rules needed before committing to formulas or implementation.
