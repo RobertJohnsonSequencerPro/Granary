@@ -39,10 +39,11 @@ Play proceeds in seasons. Each season the emperor receives reports and counsel f
 
 1. Receive reports, correspondence, and counsel.
 2. Set or adjust policies, allocate resources, and issue administrative and political orders.
-3. Resolve production, consumption, administration, political actions, and their consequences.
-4. Receive the next set of observations and communications.
+3. Resolve water conditions and the other events of the season.
+4. In a harvest season, resolve the harvest and collect taxes; provide the kings' reports and available independent estimates; apply advance relief policy and allow an additional imperial response; then meet local food needs as far as available grain allows.
+5. Resolve remaining shortages and political consequences and provide the next set of observations and communications.
 
-Policies persist between seasons and remain adjustable. The interface should encourage the player to focus on needed changes while leaving other policies in place. There is no planned general cap on policy changes, though individual actions may have costs or delayed effects where appropriate. The precise resolution order and timing of individual actions remain to be designed. The cycle should expose meaningful tradeoffs and allow consequences to develop over multiple seasons.
+Policies persist between seasons and remain adjustable. The interface should encourage the player to focus on needed changes while leaving other policies in place. There is no planned general cap on policy changes, though individual actions may have costs or delayed effects where appropriate. The accepted harvest sequence is a working design; the precise resolution order and timing of other individual actions remain to be designed. The cycle should expose meaningful tradeoffs and allow consequences to develop over multiple seasons.
 
 ## 4. Grain, food security, and administration
 
@@ -58,9 +59,31 @@ Important elements include:
 - Reports about granary contents that are uncertain; investigations or audits can improve understanding but cost resources.
 - Spending on administrators, spies, enforcement, canals, and the army, all of which competes with stored grain.
 
+For the first version, **taxes come before local food needs**; the emperor can provide relief afterward. This can make taxation contribute to a local food shortfall. The emperor can both set relief policy in advance and respond to harvest reports before local food needs are resolved in a harvest season. The content of reports remains uncertain. The details of relief policies and other resolution steps remain open.
+
+The emperor can set standing funding priorities and respond when a significant shortfall in imperial grain is discovered. Grain already spent and work already completed are not undone. Unfunded commitments have consequences, including possible canal damage if an in-progress project cannot be stabilized. What makes a shortfall significant and whether commitments can be partially fulfilled remain open.
+
+For initial playtesting, there are **two harvests per year**, or six across the 12-season scenario. The scenario begins with a growing season, and the first harvest is in season 2; subsequent harvests occur in seasons 4, 6, 8, 10, and 12. People need food and the emperor can provide relief in every season, including between harvests. Water conditions in both seasons leading up to a harvest affect its size. A severe shortage in one growing season can cause lasting crop damage, so abundant water later need not fully compensate for it. Tax is collected at each harvest, before local food needs are met; regular tax installments are not collected between harvests. The formula and thresholds connecting growing-season water to yield remain open, as does when rate changes take effect.
+
 The user described reports and monitoring as costing money in the ordinary sense, then agreed to start with grain as the common resource. The details of converting grain into services, maintaining local versus imperial stores, transport, and physical accounting have not been designed.
 
-Tax payments are accompanied by a report prepared by the king's administrators. The report can be more or less truthful. A king may cheat for personal gain or because the kingdom is struggling; a bad harvest can also make an honest king look dishonest. The emperor's own administrators and spies provide independent reports, with uncertainty affected by the resources invested in them.
+Tax payments are accompanied by a report prepared by the king's administrators. The report can be more or less truthful. For the first slice, the modeled form of tax cheating is **underreporting the harvest**: the king pays the amount implied by the report, rather than openly paying less than that declared amount. The declared amount need not equal the true amount owed when the report is false. A king may underreport for personal gain or because the kingdom is struggling; a bad harvest can also make an honest king look dishonest. The emperor's own administrators and spies provide independent reports, with uncertainty affected by the resources invested in them.
+
+When an investigation provides convincing evidence of underreporting, the emperor decides whether to demand repayment or forgive it; repayment is not automatically demanded. A king can resist or negotiate a repayment demand. This is separate from ordinary harvest collection, where the first slice does not model openly paying less than the amount implied by the king's report. Collecting additional grain may leave the kingdom unable to feed its people. The mechanics of resistance and negotiation, and the edge case of insufficient available grain even to pay the originally reported amount, still need rules.
+
+### Illustrative harvest-season accounting
+
+The following invented numbers illustrate the flow of resources, not final balance or agreed formulas. An assumed canal allocation of 4, 3, and 3 water units gives the upstream, independent, and downstream kingdoms 4, 3, and 2 units at their fields respectively after one downstream unit is lost to canal deterioration. At two grain measures per unit in this example, actual harvests are 8, 6, and 4.
+
+| Kingdom | Starting grain | Actual harvest | Tax paid | Food needed | Grain left after food |
+|---|---:|---:|---:|---:|---:|
+| Upstream | 2 | 8 | 1.5 | 6 | 2.5 |
+| Independent | 2 | 6 | 1.5 | 5 | 1.5 |
+| Downstream | 1 | 4 | 1 | 5 | 0, with a shortfall of 1 |
+
+Assume for this example a 25% tax on reported harvests: the upstream king reports 6 instead of 8 and pays 1.5, while the other reports are accurate. The emperor sees payments and reports, not the hidden truth. An independent estimate of 6–9 does not establish whether the upstream report is false.
+
+Actual imperial reserves start at 8, receive 4 in taxes, and pay 2 for canals, 1 for administration and spies, 1 for the army, and 1 for downstream relief. Storage losses account for another 1, leaving 6; the granary report might instead estimate 5–7. The relief covers the immediate downstream shortfall but reduces imperial reserves. The mechanics of maintenance have not yet been decided.
 
 ## 5. Canals and water sharing
 
@@ -71,6 +94,10 @@ Upstream users have a disproportionate ability to take more than their lawful sh
 Ministers report on canal condition and water sharing. Those reports can be investigated at additional cost. The emperor can also seek to conceal favorable treatment or order a false report, creating political opportunities and risks if other sources or the affected kingdoms contradict it.
 
 The actual geography, network, seasonal water model, and precise relation between water and harvests are open design questions.
+
+The first prototype will have a **small number of named canal repair or improvement projects**. The emperor inherits one project already underway, with other projects available. Work can have **momentum**: a project already in progress may leave the canal in extremely poor condition if abandoned abruptly. A minimum further investment may be needed to stabilize the work, even if the full project cannot continue. How projects, stabilization costs, and the consequences of insufficient grain are modeled remains open; a minimum cannot be paid automatically if the grain is unavailable.
+
+The benefits of canal work are uneven. The upstream king, being closer to the source, generally benefits less from canal work than downstream kings do. Upstream water storage or flood abatement might temper this difference, but the inherent tension in how kings value canal spending should remain. Such additional works are possibilities, not first-slice requirements.
 
 ### Investigation approaches
 
@@ -209,6 +236,7 @@ This sequence and the breadth of the first slice are still subject to discussion
 - **Scenario cast and geography:** What are the three kings' names, personalities, starting circumstances, and exact relationships to the shared canal?
 - **Seasonal decisions:** What can the emperor do each season, in what order, and with what limits? When do decisions and reports take effect?
 - **Food and resource rules:** How are production, population needs, taxes, reserves, storage losses, maintenance, and resource transfers represented? Which details are essential at first?
+- **Imperial funding shortfalls:** What makes a shortfall significant enough for a player response? Can commitments be partially fulfilled, and what happens when even the minimum needed to stabilize canal work cannot be funded?
 - **Famine and unrest:** How do they weaken the emperor, and how do those effects recover or compound without making famine an automatic immediate loss?
 - **Political legitimacy:** How do kings judge evidence, justice, safety, and benefits? How much agreement is necessary for the final outcome, and when is it assessed?
 - **Powerful king:** What covert coalition activity occurs over time, what evidence might exist, and how can the emperor slow or decisively end the threat?

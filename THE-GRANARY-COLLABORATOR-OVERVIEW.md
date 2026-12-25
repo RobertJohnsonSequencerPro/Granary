@@ -19,13 +19,15 @@ Force alone is not enough. The other kings must believe their own thrones and pe
 
 The kings also pursue their own security. In the first scenario, the powerful king and another king can attempt a high-risk plot to eliminate the third and divide the spoils. Such a plot takes time and cannot remain entirely secret; if it succeeds, the emperor loses. This is represented politically and abstractly, not as a tactical battle.
 
-Each season, the emperor receives reports and counsel, sets policy, allocates resources, and deals with political developments. Policies persist until changed, so the player can focus on the decisions that need attention. Grain is the planned common resource for the prototype, so feeding people, maintaining infrastructure, gathering intelligence, and supporting the army all compete for limited supplies.
+Each season, the emperor receives reports and counsel, sets policy, allocates resources, and deals with political developments. Policies persist until changed, so the player can focus on the decisions that need attention. The initial design has two harvests a year, with taxes collected at harvest before local food needs; the emperor can provide relief afterward. Grain is the planned common resource for the prototype, so feeding people, maintaining infrastructure, gathering intelligence, and supporting the army all compete for limited supplies.
 
 ## Information is power
 
-Reports about the world are uncertain. A king who appears to be cheating on taxes may have had a bad harvest. Missing grain may be stolen or spoiled. Upstream kingdoms may take more than their share of water. Audits and spies can improve the emperor's information, but they cost resources and do not guarantee certainty.
+Reports about the world are uncertain. A king can underreport a harvest to reduce tax payments, but a king who appears to be cheating may actually have had a bad harvest. Missing grain may be stolen or spoiled. Upstream kingdoms may take more than their share of water. Audits and spies can improve the emperor's information, but they cost resources and do not guarantee certainty.
 
 Investigations involve choices as well: an overt imperial survey is highly reliable but conspicuous and costly; covert checks are less reliable and can endanger spies; and a king-funded survey witnessed by an official delegation is cheaper for the emperor but lets the king influence what investigators see. Similar approaches can be used to investigate grain production.
+
+Canal work includes a small number of named projects. An interrupted repair or improvement may need further spending just to stabilize it. Its benefits can be uneven: downstream kingdoms generally depend more on canal work than the upstream king, adding political tension to spending decisions.
 
 The emperor can also influence what others are told. Ministers may publish reports on canals and granaries; these can be selectively disclosed or falsified. Bribes, secret transfers, rumors, genuine evidence, and fabricated evidence are all ideas under consideration. A convincing narrative can create support, but deception may later be exposed.
 
