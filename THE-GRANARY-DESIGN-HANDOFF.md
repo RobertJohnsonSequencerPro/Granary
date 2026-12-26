@@ -1,6 +1,6 @@
 # The Granary: design handoff
 
-Planning notes from the conversations on December 24 and 25, 2026. This is a record of the direction so far, not a finished specification. An initial experimental simulation and text-oriented browser interface now exist; see [README.md](README.md) for what is implemented and how to run it.
+Planning notes from conversations on December 24–26, 2026. This is a record of the direction so far, not a finished specification. An initial experimental simulation and text-oriented browser interface now exist; see [README.md](README.md) for what is implemented and how to run it.
 
 ## 1. The concept
 
@@ -59,13 +59,25 @@ Important elements include:
 - Reports about granary contents that are uncertain; investigations or audits can improve understanding but cost resources.
 - Spending on administrators, spies, enforcement, canals, and the army, all of which competes with stored grain.
 
+### Imperial and local authority over grain
+
+Imperial granaries have both a public purpose and a private political function. Publicly, the throne argues that famine threatens all kingdoms but does not strike them equally, so imperial administration can supersede local interests and direct grain where need is greatest. Control of grain reserves also keeps kingdoms dependent on the throne and is a pillar of imperial power. These purposes can coexist; neither effective relief nor a ruler's motives should be assumed automatically.
+
+The emperor's claimed authority extends to redirecting grain from a kingdom whose own people are in need when need is judged greater elsewhere. Intervention is publicly justified by need, but the throne has considerable discretion over when and how it intervenes. Kings may dispute assessments of need or the fairness of a decision, whether from genuine concern, political calculation, or both.
+
+Kingdoms are **not permitted to establish independent granaries**. The empire publicly justifies the prohibition as preventing kings from withholding grain while others go hungry; attempts to establish such granaries are labeled food-hoarding and severely punished. Severe punishment is the expected response when hoarding is established, but the emperor can grant exceptions or pardons.
+
+Kings nevertheless administer permitted local grain and its distribution, subject to imperial rules and intervention. The boundary between ordinary local stores and prohibited hoarding is deliberately discretionary and political, rather than a settled quantitative threshold. Possession of local grain alone does not establish hoarding. This discretion can support mercy or enforcement, but unequal treatment may also appear to be favoritism.
+
+These are setting and design decisions, not a claim that the current prototype implements independent-granary prohibitions, discretionary enforcement, pardons, or local irrigation authority. The legal procedures, practical limits, investigation and evidence, political consequences, and eventual simulation rules remain to be designed.
+
 For the first version, **taxes come before local food needs**; the emperor can provide relief afterward. This can make taxation contribute to a local food shortfall. The emperor can both set relief policy in advance and respond to harvest reports before local food needs are resolved in a harvest season. The content of reports remains uncertain. The details of relief policies and other resolution steps remain open.
 
 The emperor can set standing funding priorities and respond when a significant shortfall in imperial grain is discovered. Grain already spent and work already completed are not undone. Unfunded commitments have consequences, including possible canal damage if an in-progress project cannot be stabilized. What makes a shortfall significant and whether commitments can be partially fulfilled remain open.
 
 For initial playtesting, there are **two harvests per year**, or six across the 12-season scenario. The scenario begins with a growing season, and the first harvest is in season 2; subsequent harvests occur in seasons 4, 6, 8, 10, and 12. People need food and the emperor can provide relief in every season, including between harvests. Water conditions in both seasons leading up to a harvest affect its size. A severe shortage in one growing season can cause lasting crop damage, so abundant water later need not fully compensate for it. Tax is collected at each harvest, before local food needs are met; regular tax installments are not collected between harvests. The formula and thresholds connecting growing-season water to yield remain open, as does when rate changes take effect.
 
-The user described reports and monitoring as costing money in the ordinary sense, then agreed to start with grain as the common resource. The details of converting grain into services, maintaining local versus imperial stores, transport, and physical accounting have not been designed.
+The user described reports and monitoring as costing money in the ordinary sense, then agreed to start with grain as the common resource. The details of converting grain into services, managing local and imperial stores, transport, and physical accounting have not been designed.
 
 Tax payments are accompanied by a report prepared by the king's administrators. The report can be more or less truthful. For the first slice, the modeled form of tax cheating is **underreporting the harvest**: the king pays the amount implied by the report, rather than openly paying less than that declared amount. The declared amount need not equal the true amount owed when the report is false. A king may underreport for personal gain or because the kingdom is struggling; a bad harvest can also make an honest king look dishonest. The emperor's own administrators and spies provide independent reports, with uncertainty affected by the resources invested in them.
 
@@ -88,6 +100,8 @@ Actual imperial reserves start at 8, receive 4 in taxes, and pay 2 for canals, 1
 ## 5. Canals and water sharing
 
 The canal system is central to both production and politics. The emperor sets and enforces water-sharing policy, funds maintenance and improvements, and assesses the condition of the system. Canal infrastructure can deteriorate or break down if maintenance is neglected, reducing production in the kingdoms it serves.
+
+Imperial administration is publicly justified as fair provision and arbitration of shared waterways, where one kingdom's use affects others. Control of those waterways is also a pillar of imperial power. The empire administers the shared waterways, while kingdoms manage their own local irrigation. Whether a local project that increases its kingdom's draw from shared water requires imperial approval is ambiguous or disputed; the boundary is not a settled automatic rule. The current prototype does not yet model this division of authority or such approval disputes.
 
 Upstream users have a disproportionate ability to take more than their lawful share. This makes enforcement and independent information valuable. Water can also become a political favor: the emperor may grant a king an unfair share or allow it to happen, potentially harming downstream kingdoms.
 
@@ -181,7 +195,7 @@ Spending on spies may generate more evidence against the powerful king or genera
 
 ## 9. Bribes and patronage
 
-Value can flow **upward** as bribes to the emperor and **downward** as patronage to kings. A king might seek better water sharing, preferential access to granaries, forgiveness after being caught cheating, general goodwill to call upon later, or action against a rival. Bribes might also be redirected into direct patronage for other kings or indirect, concealed transfers that fill a particular king's granaries.
+Value can flow **upward** as bribes to the emperor and **downward** as patronage to kings. A king might seek better water sharing, preferential access to granaries, forgiveness after being caught cheating, general goodwill to call upon later, or action against a rival. Bribes might also be redirected into direct patronage for other kings or indirect, concealed deliveries of grain to a particular kingdom.
 
 The significance of a bribe being off the record is promising but **not decided**. Options discussed include:
 
@@ -236,6 +250,7 @@ The first experimental simulation and minimal browser interface have been implem
 - **Scenario cast and geography:** What are the three kings' names, personalities, starting circumstances, and exact relationships to the shared canal?
 - **Seasonal decisions:** What can the emperor do each season, in what order, and with what limits? When do decisions and reports take effect?
 - **Food and resource rules:** How are production, population needs, taxes, reserves, storage losses, maintenance, and resource transfers represented? Which details are essential at first?
+- **Imperial and local authority:** How are contested hoarding accusations, evidence, pardons, interventions, and local irrigation projects represented? What practical limits and political consequences should apply?
 - **Imperial funding shortfalls:** What makes a shortfall significant enough for a player response? Can commitments be partially fulfilled, and what happens when even the minimum needed to stabilize canal work cannot be funded?
 - **Famine and unrest:** How do they weaken the emperor, and how do those effects recover or compound without making famine an automatic immediate loss?
 - **Political legitimacy:** How do kings judge evidence, justice, safety, and benefits? How much agreement is necessary for the final outcome, and when is it assessed?

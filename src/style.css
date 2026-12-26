@@ -23,6 +23,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 table { border-collapse: collapse; margin-bottom: 1rem; width: 100%; }
 th, td { border-bottom: 1px solid #e0d4c0; padding: 0.5rem; text-align: left; }
 li { margin-bottom: 0.4rem; }
+.estimate-ranges summary { color: #66472b; cursor: pointer; font-size: 0.9rem; }
+.estimate-ranges ul { margin: 0.25rem 0; }
 .error { background: #ffe5df; border: 1px solid #a93c2c; border-radius: 0.25rem; color: #7d2014; margin-bottom: 1rem; padding: 0.75rem; }
 .restart form { align-items: end; display: flex; flex-wrap: wrap; gap: 1rem; }
 .restart p { font-size: 0.9rem; }

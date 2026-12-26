@@ -34,7 +34,7 @@ For development, expand **Developer calculations** to inspect line charts, true 
 - Routine maintenance costs up to the amount allocated each season. At 2 grain it offsets ordinary channel deterioration; less allows gradual wear, and more improves condition. Damaged, unstabilized work causes additional deterioration.
 - Administration affects later reports and the likelihood of diversion and underreporting. Army funding affects kings' perceptions. Public protests are clues, not proof of an alliance.
 - Completed seasonal reports remain available during the current game so the emperor can compare earlier payments, estimates, and protests.
-- Grain can be lost to spoilage and theft. The player sees estimates rather than the true state. The independent estimates in this prototype contain the true value but are not centered on it; a king's own harvest report can be false.
+- Grain can be lost to spoilage and theft. Imperial estimates show a single number, with the estimated range available to expand. Their ranges contain the true value but are not centered on it; the displayed number is the rounded midpoint. Kings' reported figures are single numbers and can be false.
 
 The prototype has simplified political reactions, but **no political victory or defeat yet**. Deposition, the plot against the downstream king, investigations, repayment demands, letters, a full influence model, and save games are not implemented. Finishing season 12 ends the experiment without evaluating the scenario's eventual victory conditions.
 

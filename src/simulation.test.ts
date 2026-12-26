@@ -8,9 +8,10 @@ import {
   resolveShortfall,
   respondToHarvest,
 } from './simulation';
-import type { Amounts, Game } from './simulation';
+import type { Amounts, Game, Report } from './simulation';
 
 const noRelief: Amounts = { upstream: 0, independent: 0, downstream: 0 };
+const text = (report: Report): string => typeof report === 'string' ? report : report.text;
 
 function advance(game: Game): void {
   beginSeason(game, game.policy);
@@ -63,7 +64,7 @@ describe('the seasonal simulation', () => {
     advance(game);
     const grainBefore = game.kingdoms.upstream.grain;
     beginSeason(game, game.policy);
-    const report = game.reports.find((item) => item.startsWith('Upstream: the king reports'));
+    const report = game.reports.map(text).find((item) => item.startsWith('Upstream: the king reports'));
     expect(report).toBeDefined();
     const match = report?.match(/harvest of ([\d.]+) and pays ([\d.]+)/);
     expect(match).not.toBeNull();
@@ -73,24 +74,55 @@ describe('the seasonal simulation', () => {
     expect(paid).toBeCloseTo(Math.round(declared * 0.25 * 10) / 10);
     expect(actual).toBeGreaterThan(declared);
     expect(report).toContain('does not prove the report true or false');
-    expect(JSON.stringify(getView(game))).not.toContain('"grain"');
+    expect(JSON.stringify(getView(game))).not.toContain('"kingdoms"');
   });
 
-  it('provides estimates that contain the reserves without revealing their exact midpoint', () => {
+  it('shows a single midpoint and retains the uncertain range for imperial estimates', () => {
     let nonCentered = false;
     for (let seed = 0; seed < 10; seed++) {
       const game = createGame(seed);
       advance(game);
-      const report = game.reports.find((item) => item.includes('estimates imperial reserves'));
-      const match = report?.match(/at ([\d.]+)-([\d.]+) measures/);
-      expect(match).toBeTruthy();
-      const low = Number(match?.[1]);
-      const high = Number(match?.[2]);
+      const report = game.reports.find((item) => text(item).includes('estimates imperial reserves'));
+      expect(report && typeof report !== 'string').toBe(true);
+      if (!report || typeof report === 'string') throw new Error('Expected an imperial estimate.');
+      const range = report.estimates[0];
+      if (!range) throw new Error('Expected an estimate range.');
+      const { low, high, value } = range;
+      expect(report.text).toContain(`at ${value} measures`);
+      expect(value).toBe(Math.round((low + high) / 2 * 10) / 10);
       expect(game.grain).toBeGreaterThanOrEqual(low);
       expect(game.grain).toBeLessThanOrEqual(high);
       if (Math.abs((low + high) / 2 - game.grain) > 0.1) nonCentered = true;
     }
     expect(nonCentered).toBe(true);
+  });
+
+  it('keeps king-reported figures separate from imperial estimate ranges and preserves them in history', () => {
+    const game = createGame(8);
+    const initial = game.reports.find((item) => text(item).includes('estimates imperial reserves'));
+    expect(initial).toEqual({
+      text: expect.stringContaining('21.5 measures'),
+      estimates: [{ label: 'Imperial reserves', value: 21.5, low: 18, high: 25, unit: 'measures' }],
+    });
+    advance(game);
+    beginSeason(game, game.policy);
+    const report = game.reports.find((item) => text(item).startsWith('Upstream: the king reports'));
+    if (!report || typeof report === 'string') throw new Error('Expected harvest estimates.');
+    expect(report.text).toMatch(/king reports a harvest of \d+(?:\.\d+)? and pays \d+(?:\.\d+)? grain/);
+    expect(report.text).toContain('imperial harvest estimate');
+    expect(report.text).toContain('Imperial officials estimate local stores');
+    expect(report.estimates.map((item) => item.label)).toEqual(['Upstream harvest', 'Upstream local stores']);
+
+    const postCommitment = game.reports.find((item) => text(item).includes('remains after the commitments'));
+    expect(postCommitment).toBeDefined();
+    const view = getView(game);
+    const copy = view.reports.find((item) => text(item).startsWith('Upstream: the king reports'));
+    if (!copy || typeof copy === 'string' || !copy.estimates[0]) throw new Error('Expected cloned estimates.');
+    copy.estimates[0].low = 999;
+    expect(report.estimates[0]?.low).not.toBe(999);
+    respondToHarvest(game, noRelief);
+    expect(getView(game).history[1]?.reports).toContainEqual(postCommitment);
+    expect(getView(game).history[1]?.reports).toContainEqual(report);
   });
 
   it('allows additional relief after tax and reports but before food consumption', () => {
@@ -103,7 +135,7 @@ describe('the seasonal simulation', () => {
     const before = game.kingdoms.downstream.grain;
     respondToHarvest(game, { ...noRelief, downstream: 2 });
     expect(game.kingdoms.downstream.grain).toBeCloseTo(Math.max(0, before + 2 - 4));
-    expect(game.reports.some((message) => message.includes('Additional relief: Downstream received 2'))).toBe(true);
+    expect(game.reports.some((message) => text(message).includes('Additional relief: Downstream received 2'))).toBe(true);
   });
 
   it('retains completed seasonal reports for comparison', () => {
@@ -126,7 +158,7 @@ describe('the seasonal simulation', () => {
     game.grain = 1;
     respondToHarvest(game, { ...noRelief, downstream: 3 });
     expect(game.grain).toBe(0);
-    expect(game.reports.some((message) => message.includes('Downstream received 1 of 3 requested'))).toBe(true);
+    expect(game.reports.some((message) => text(message).includes('Downstream received 1 of 3 requested'))).toBe(true);
   });
 
   it('makes routine maintenance affect canal condition', () => {
@@ -170,8 +202,8 @@ describe('the seasonal simulation', () => {
     expect(reliefFirst.canalCondition).toBeLessThan(canalsFirst.canalCondition);
     expect(reliefFirst.projects[0].status).toBe('damaged');
     expect(canalsFirst.projects[0].status).toBe('stable');
-    expect(reliefFirst.reports.some((message) => message.includes('serious damage'))).toBe(true);
-    expect(canalsFirst.reports.some((message) => message.includes('stabilized for 1 grain'))).toBe(true);
+    expect(reliefFirst.reports.some((message) => text(message).includes('serious damage'))).toBe(true);
+    expect(canalsFirst.reports.some((message) => text(message).includes('stabilized for 1 grain'))).toBe(true);
     expect(reliefFirst.grain).toBeGreaterThanOrEqual(0);
     expect(canalsFirst.grain).toBeGreaterThanOrEqual(0);
   });
@@ -188,7 +220,7 @@ describe('the seasonal simulation', () => {
     resolveShortfall(game, { ...game.policy, relief: noRelief, project: 'stabilize' });
     expect(game.projects[0].status).toBe('stable');
     expect(game.policy.relief.downstream).toBe(0);
-    expect(game.reports.some((message) => message.includes('stabilized for 1 grain'))).toBe(true);
+    expect(game.reports.some((message) => text(message).includes('stabilized for 1 grain'))).toBe(true);
   });
 
   it('records and exposes calculations without changing the game or normal player view', () => {
@@ -276,7 +308,7 @@ describe('the seasonal simulation', () => {
     advance(game);
     expect(game.lastProtests).toContain('Upstream');
     expect(game.lastProtests).toContain('Independent');
-    expect(game.reports.some((message) => message.includes('do not prove an alliance'))).toBe(true);
+    expect(game.reports.some((message) => text(message).includes('do not prove an alliance'))).toBe(true);
   });
 
   it('lets the independent king interpret public protests and fear strong forces', () => {

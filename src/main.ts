@@ -8,7 +8,7 @@ import {
   resolveShortfall,
   respondToHarvest,
 } from './simulation';
-import type { Amounts, FundingCategory, Game, Policy, ProjectOrder } from './simulation';
+import type { Amounts, FundingCategory, Game, Policy, ProjectOrder, Report } from './simulation';
 import { CHART_GROUPS, getCharts, renderLineChart } from './charts';
 import type { ChartGroup } from './charts';
 import './style.css';
@@ -206,6 +206,30 @@ function reliefForm(): string {
   `;
 }
 
+function reportItem(report: Report): HTMLLIElement {
+  const item = document.createElement('li');
+  if (typeof report === 'string') {
+    item.textContent = report;
+    return item;
+  }
+  item.append(document.createTextNode(report.text));
+  const details = document.createElement('details');
+  details.className = 'estimate-ranges';
+  const summary = document.createElement('summary');
+  summary.textContent = report.estimates.length === 1
+    ? 'Show imperial estimate range'
+    : 'Show imperial estimate ranges';
+  const list = document.createElement('ul');
+  for (const estimate of report.estimates) {
+    const range = document.createElement('li');
+    range.textContent = `${estimate.label}: ${estimate.low} to ${estimate.high} ${estimate.unit}.`;
+    list.append(range);
+  }
+  details.append(summary, list);
+  item.append(details);
+  return item;
+}
+
 function render(): void {
   if (!root) throw new Error('The application container was not found.');
   const view = getView(game);
@@ -267,11 +291,7 @@ function render(): void {
     throw new Error('The game view could not be rendered.');
   }
   error.textContent = errorMessage;
-  for (const text of view.reports) {
-    const item = document.createElement('li');
-    item.textContent = text;
-    reports.append(item);
-  }
+  for (const report of view.reports) reports.append(reportItem(report));
   for (const project of view.projects) {
     const item = document.createElement('li');
     item.textContent = `${project.name}: ${project.status}, ${project.progress}/2 work stages complete.`;
@@ -281,11 +301,7 @@ function render(): void {
     const heading = document.createElement('h3');
     heading.textContent = `Season ${entry.season}`;
     const list = document.createElement('ul');
-    for (const text of entry.reports) {
-      const item = document.createElement('li');
-      item.textContent = text;
-      list.append(item);
-    }
+    for (const report of entry.reports) list.append(reportItem(report));
     history.append(heading, list);
   }
 

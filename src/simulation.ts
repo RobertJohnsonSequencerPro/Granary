@@ -38,9 +38,20 @@ interface Project {
 }
 
 interface PendingSeason {
-  messages: string[];
+  messages: Report[];
   planned: Record<FundingCategory, number>;
 }
+
+export interface Estimate {
+  value: number;
+  low: number;
+  high: number;
+}
+
+export type Report = string | {
+  text: string;
+  estimates: (Estimate & { label: string; unit: string })[];
+};
 
 export interface Calculation {
   stage: string;
@@ -91,8 +102,8 @@ export interface Game {
   lastArmy: number;
   lastMaintenance: number;
   lastProtests: string[];
-  reports: string[];
-  history: { season: number; reports: string[] }[];
+  reports: Report[];
+  history: { season: number; reports: Report[] }[];
   calculations: SeasonCalculations[];
   pending: PendingSeason | null;
 }
@@ -101,8 +112,8 @@ export interface GameView {
   season: number;
   phase: Phase;
   policy: Policy;
-  reports: string[];
-  history: { season: number; reports: string[] }[];
+  reports: Report[];
+  history: { season: number; reports: Report[] }[];
   projects: { name: string; status: string; progress: number }[];
   planned: Record<FundingCategory, number> | null;
 }
@@ -159,14 +170,15 @@ function random(game: Game, purpose: string): number {
   return result;
 }
 
-function estimate(game: Game, value: number, margin: number, label: string, maximum = Infinity): string {
+function estimate(game: Game, value: number, margin: number, label: string, maximum = Infinity): Estimate {
   const below = 2 * margin * random(game, `${label} estimate`);
   const low = Math.floor(Math.max(0, value - below) * 10) / 10;
   const high = Math.min(maximum, Math.ceil((value + 2 * margin - below) * 10) / 10);
+  const point = round((low + high) / 2);
   trace(game, 'Report estimate',
     `${label}: actual = ${value}, margin = ${margin}, offset below = ${below}, maximum = ${maximum}; ` +
-    `floor/max lower bound = ${low}, ceil/min upper bound = ${high}.`);
-  return `${low}-${high}`;
+    `floor/max lower bound = ${low}, ceil/min upper bound = ${high}, midpoint rounded to tenths = ${point}.`);
+  return { value: point, low, high };
 }
 
 function defaultPolicy(): Policy {
@@ -217,7 +229,10 @@ export function createGame(seed = 42): Game {
     lastProtests: [],
     reports: [
       'The canal minister reports that the downstream channel repair is already underway.',
-      'The granary overseer estimates imperial reserves at 18-25 measures. This is an estimate, not a count.',
+      {
+        text: 'The granary overseer estimates imperial reserves at 21.5 measures. This is an estimate, not a count.',
+        estimates: [{ label: 'Imperial reserves', value: 21.5, low: 18, high: 25, unit: 'measures' }],
+      },
       'The first harvest is in season 2. People need food every season.',
     ],
     history: [],
@@ -252,8 +267,8 @@ export function getView(game: Game): GameView {
     season: game.season,
     phase: game.phase,
     policy: structuredClone(game.policy),
-    reports: [...game.reports],
-    history: game.history.map((entry) => ({ season: entry.season, reports: [...entry.reports] })),
+    reports: structuredClone(game.reports),
+    history: structuredClone(game.history),
     projects: game.projects.map(({ name, status, progress }) => ({ name, status, progress })),
     planned: game.pending ? { ...game.pending.planned } : null,
   };
@@ -334,7 +349,7 @@ function calculateHarvest(game: Game, id: KingdomId): number {
   return harvest;
 }
 
-function prepareHarvest(game: Game, messages: string[]): void {
+function prepareHarvest(game: Game, messages: Report[]): void {
   for (const id of KINGDOMS) {
     const kingdom = game.kingdoms[id];
     const localBefore = kingdom.grain;
@@ -361,12 +376,18 @@ function prepareHarvest(game: Game, messages: string[]): void {
       `Local stores: round(round(${localBefore} + ${harvest}) - ${tax}) = ${kingdom.grain}; ` +
       `imperial stores: ${imperialBefore} + ${tax} = ${game.grain}.`);
     const margin = Math.max(0.7, 2.5 - game.lastAdministration * 0.4);
-    messages.push(
-      `${kingdom.name}: the king reports a harvest of ${reported} and pays ${tax} grain. ` +
-      `The imperial estimate is ${estimate(game, harvest, margin, `${id} harvest`)}; it does not prove the report true or false. ` +
-      `Local stores after tax and before standing relief are estimated at ${estimate(game, kingdom.grain, 2, `${id} stores`)} grain; ` +
-      `the reported food requirement is ${kingdom.food}.`,
-    );
+    const harvestEstimate = estimate(game, harvest, margin, `${id} harvest`);
+    const storesEstimate = estimate(game, kingdom.grain, 2, `${id} stores`);
+    messages.push({
+      text: `${kingdom.name}: the king reports a harvest of ${reported} and pays ${tax} grain. ` +
+        `The imperial harvest estimate is ${harvestEstimate.value}; it does not prove the report true or false. ` +
+        `Imperial officials estimate local stores after tax and before standing relief at ${storesEstimate.value} grain; ` +
+        `the reported food requirement is ${kingdom.food}.`,
+      estimates: [
+        { label: `${kingdom.name} harvest`, ...harvestEstimate, unit: 'grain' },
+        { label: `${kingdom.name} local stores`, ...storesEstimate, unit: 'grain' },
+      ],
+    });
   }
 }
 
@@ -387,7 +408,7 @@ export function beginSeason(game: Game, policy: Policy): void {
     trace(game, 'Opening state', `${id}: ${JSON.stringify(game.kingdoms[id])}.`);
   }
   trace(game, 'Opening state', `Projects = ${JSON.stringify(game.projects)}; previous protests = ${JSON.stringify(game.lastProtests)}.`);
-  const messages = [`Season ${game.season}: water is allocated under the current policy.`];
+  const messages: Report[] = [`Season ${game.season}: water is allocated under the current policy.`];
 
   const diversionDraw = random(game, 'upstream water diversion');
   const diversionChance = clamp(0.32 - game.lastAdministration * 0.04, 0.05, 0.4);
@@ -406,10 +427,12 @@ export function beginSeason(game: Game, policy: Policy): void {
     `Storage bonus = ${storageBonus}; downstream efficiency = 0.7 + ${game.canalCondition} * 0.003 = ${downstreamEfficiency}. ` +
     `Water at fields = ${JSON.stringify(water)} from allocations ${JSON.stringify(policy.water)}.`);
   for (const id of KINGDOMS) game.kingdoms[id].waterHistory.push(water[id]);
-  messages.push(
-    `The canal minister estimates downstream water reaching the fields at ${estimate(game, water.downstream, 0.8, 'downstream water')} units. ` +
-    'Losses or diversion may explain a shortfall; the report does not establish a cause.',
-  );
+  const waterEstimate = estimate(game, water.downstream, 0.8, 'downstream water');
+  messages.push({
+    text: `The canal minister estimates downstream water reaching the fields at ${waterEstimate.value} units. ` +
+      'Losses or diversion may explain a shortfall; the report does not establish a cause.',
+    estimates: [{ label: 'Downstream water', ...waterEstimate, unit: 'units' }],
+  });
   if (game.season % 2 === 0) prepareHarvest(game, messages);
 
   const planned = {
@@ -432,7 +455,7 @@ export function beginSeason(game: Game, policy: Policy): void {
   fundSeason(game, policy.priority);
 }
 
-function fundProject(game: Game, messages: string[]): void {
+function fundProject(game: Game, messages: Report[]): void {
   const order = game.policy.project;
   let project = currentProject(game);
   if (order === 'start-storage') project = game.projects[1];
@@ -496,7 +519,7 @@ function fundProject(game: Game, messages: string[]): void {
   }
 }
 
-function fundRelief(game: Game, relief: Amounts, messages: string[], label: string): void {
+function fundRelief(game: Game, relief: Amounts, messages: Report[], label: string): void {
   const totals = measurements(game).relief ??= { upstream: 0, independent: 0, downstream: 0 };
   trace(game, 'Relief', `${label}: requested amounts = ${JSON.stringify(relief)}; distribution order = ${KINGDOMS.join(', ')}.`);
   for (const id of KINGDOMS) {
@@ -555,9 +578,13 @@ export function fundSeason(game: Game, priority: FundingCategory[]): void {
   };
   if (game.season % 2 === 0) {
     game.phase = 'harvest-relief';
+    const reservesEstimate = estimate(game, game.grain, 2.5, 'post-commitment imperial reserves');
+    messages.push({
+      text: `The overseer estimates that ${reservesEstimate.value} grain remains after the commitments above.`,
+      estimates: [{ label: 'Post-commitment imperial reserves', ...reservesEstimate, unit: 'grain' }],
+    });
     game.reports = [
       ...messages,
-      `The overseer estimates that ${estimate(game, game.grain, 2.5, 'post-commitment imperial reserves')} grain remains after the commitments above.`,
       'Harvest reports have arrived. Additional relief may be sent before people eat.',
     ];
     trace(game, 'Phase', 'Harvest report and additional relief decision are pending; food consumption has not yet been resolved.');
@@ -684,11 +711,17 @@ function finishSeason(game: Game): void {
   measurements(game).closing = stateMeasurements(game);
   trace(game, 'Canal condition', `clamp(${conditionBefore} - 2 + ${game.lastMaintenance} maintenance ` +
     `- ${exposedDamage} exposed damage, 0, 100) = ${game.canalCondition}.`);
-  messages.push(
-    `The granary overseer estimates imperial reserves at ${estimate(game, game.grain, 2.5, 'closing imperial reserves')} measures. ` +
-    'This estimate includes unknown losses from spoilage and possible theft.',
-  );
-  messages.push(`The canal minister estimates channel condition at ${estimate(game, game.canalCondition, 10, 'canal condition', 100)} out of 100.`);
+  const reservesEstimate = estimate(game, game.grain, 2.5, 'closing imperial reserves');
+  messages.push({
+    text: `The granary overseer estimates imperial reserves at ${reservesEstimate.value} measures. ` +
+      'This estimate includes unknown losses from spoilage and possible theft.',
+    estimates: [{ label: 'Imperial reserves', ...reservesEstimate, unit: 'measures' }],
+  });
+  const conditionEstimate = estimate(game, game.canalCondition, 10, 'canal condition', 100);
+  messages.push({
+    text: `The canal minister estimates channel condition at ${conditionEstimate.value} out of 100.`,
+    estimates: [{ label: 'Canal condition', ...conditionEstimate, unit: 'out of 100' }],
+  });
   trace(game, 'Closing state', `Imperial grain = ${game.grain}, canal condition = ${game.canalCondition}, ` +
     `random state = ${game.seed}, kingdom states = ${JSON.stringify(game.kingdoms)}, projects = ${JSON.stringify(game.projects)}.`);
   game.pending = null;

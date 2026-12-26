@@ -11,6 +11,14 @@ The game combines two connected challenges:
 
 Longer term, character writing and artwork are intended to provide the emotional and aesthetic appeal; the intellectual appeal comes from the problems of administration and power.
 
+## Imperial power and local rule
+
+Imperial control of shared waterways is publicly justified as fair arbitration among kingdoms whose water use affects one another. The empire administers those waterways; kings manage local irrigation. Whether local projects that increase a kingdom's draw from shared water require imperial approval is disputed. Control of water is also a source of imperial power.
+
+Imperial granaries similarly allow grain to be directed to the most acute need across the empire, even when the contributing kingdom also faces hunger. Kings administer permitted local grain, subject to imperial rules and intervention. Independent kingdom granaries are forbidden: the official justification is to prevent kings from withholding grain while others go hungry. What counts as illegal hoarding is politically discretionary. Severe punishment is expected, though the emperor can grant exceptions or pardons. Control of grain makes kingdoms dependent on the throne, creating tension between public welfare and imperial power.
+
+These are design decisions; their enforcement, political consequences, and local irrigation are not yet modeled in the prototype.
+
 ## The first scenario
 
 The initial target is a small, 12-season scenario, starting with three kings to test whether that provides enough political complexity. One exceptionally powerful king has accumulated enough influence that other kings may follow their lead. The emperor's decisive objective is to depose that king, dispossess the heirs, and divide the lands among other kings. Severely weakening the king can also earn a partial win.
