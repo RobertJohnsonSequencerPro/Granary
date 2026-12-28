@@ -38,4 +38,4 @@ For development, expand **Developer calculations** to inspect line charts, true 
 
 The prototype has simplified political reactions, but **no political victory or defeat yet**. Deposition, the plot against the downstream king, investigations, repayment demands, letters, a full influence model, and save games are not implemented. Finishing season 12 ends the experiment without evaluating the scenario's eventual victory conditions.
 
-The longer-term design and open questions are in [the design handoff](THE-GRANARY-DESIGN-HANDOFF.md); a shorter summary is in [the collaborator overview](THE-GRANARY-COLLABORATOR-OVERVIEW.md).
+The longer-term design and open questions are in [the design handoff](THE-GRANARY-DESIGN-HANDOFF.md); a shorter summary is in [the collaborator overview](THE-GRANARY-COLLABORATOR-OVERVIEW.md). A paper draft of one season, for reading aloud to test players, is in [the Season 1 draft](THE-GRANARY-SEASON-1-DRAFT.md).
