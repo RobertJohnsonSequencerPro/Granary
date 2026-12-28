@@ -1,6 +1,6 @@
 # The Granary: design handoff
 
-Planning notes from conversations on December 24–26, 2026. This is a record of the direction so far, not a finished specification. An initial experimental simulation and text-oriented browser interface now exist; see [README.md](README.md) for what is implemented and how to run it.
+Planning notes from conversations on December 24–27, 2026. This is a record of the direction so far, not a finished specification. An initial experimental simulation and text-oriented browser interface now exist; see [README.md](README.md) for what is implemented and how to run it.
 
 ## 1. The concept
 
@@ -83,6 +83,12 @@ Tax payments are accompanied by a report prepared by the king's administrators. 
 
 When an investigation provides convincing evidence of underreporting, the emperor decides whether to demand repayment or forgive it; repayment is not automatically demanded. A king can resist or negotiate a repayment demand. This is separate from ordinary harvest collection, where the first slice does not model openly paying less than the amount implied by the king's report. Collecting additional grain may leave the kingdom unable to feed its people. The mechanics of resistance and negotiation, and the edge case of insufficient available grain even to pay the originally reported amount, still need rules.
 
+### Strategic hoarding and loans
+
+Strategic hoarding generally requires tax evasion: kings have expenses and people to feed, so there is only so much they can accumulate by economizing. This is a general relationship, not an absolute rule that every hidden reserve proves evasion. Because grain is both wealth and the game's sole currency, a hoard can feed people in famine, strengthen defenses, bribe officials, or finance loans to other kingdoms.
+
+A loan can help an enemy's enemy and bring a neighbor under the lender's influence. It can also create a blackmail relationship: the lender can withhold future help or threaten to expose the borrower to the throne for incompetent administration or alleged food-hoarding, raising the question of where the grain came from. An allegation is not proof. These motives can coexist; assistance need not be either purely charitable or purely coercive. The rules for loans, repayment, secrecy, discovery, and the influence created by dependence remain to be designed.
+
 ### Illustrative harvest-season accounting
 
 The following invented numbers illustrate the flow of resources, not final balance or agreed formulas. An assumed canal allocation of 4, 3, and 3 water units gives the upstream, independent, and downstream kingdoms 4, 3, and 2 units at their fields respectively after one downstream unit is lost to canal deterioration. At two grain measures per unit in this example, actual harvests are 8, 6, and 4.
@@ -127,6 +133,26 @@ Exact costs, discovery chances, investigation times, report formats, and how fin
 
 The powerful king's ability to resist or suborn an official delegation, and the emperor's ability to retaliate, should depend on their relative political influence. If the other kings support the powerful king, an attack over obstruction may be very difficult for the emperor. If those kings fear the emperor more than the powerful king, they may strengthen their alliance with the powerful king. The precise mechanics are not yet designed. A proper imperial survey is highly reliable when successfully conducted; resistance may prevent it or create a political confrontation, rather than automatically yielding full access.
 
+### Imperial delegations as political confrontations
+
+The expensive imperial delegation with broad investigative powers is distinct from the cheaper king-funded delegation, where the king can influence access. Kings deeply resent imperial delegations and will protest even their suggestion. Commissioning one is usually considered when the emperor has already decided to move against a king and the other kings are willing to let it happen. Their support is not a formal veto, however: the emperor can proceed despite opposition, at serious political risk. A delegation is invasive and destabilizing and may galvanize the other kings around its target.
+
+The agreed direction is a **separate public threat before commissioning**. The initial threat may be general, but imperial custom requires a clear, public accusation before a delegation can be commissioned. Threatening a delegation is strong saber-rattling: it may be a bluff or can rapidly escalate toward naked aggression. The emperor normally prefers concessions without actually committing to the expensive action, though the threat is not necessarily empty.
+
+The target may try to avert or stop the delegation by offering rapid concessions, publishing evidence of innocence, bribing other kings to protest in solidarity, or making a military display suggesting resistance, which would require an ally. Other kings can protest for different reasons. Negotiation, pressure, and counter-maneuvering on all sides aim for a quick resolution while surrendering as little as possible. Several exchanges can occur within a season, even though the broader process takes time; the exact timing and available actions remain open.
+
+Delay cuts both ways. A targeted king gains time to alter records, prepare defenses, or cultivate allies; the emperor gains time to build a case, gather covert evidence, save grain, intimidate the other kings, or promise them a share of the investigation's spoils. Delay may defuse the confrontation or escalate it. An unchanged general suspicion becomes harder to use persuasively over a long period: other kings may ask why an investigation should begin now. This is a political difficulty, not an automatic legal bar or proof that the underlying suspicion was false.
+
+The emperor selects a specific suspected offense for the commissioned delegation to investigate. A completed delegation that obtains access is **normally conclusive about the material facts it investigates**, and can also discover other irregularities. The emperor may use an unexpected finding against the king even if the original accusation is unproven. Findings are reported to the emperor, who can release evidence publicly or say that only mild corruption was discovered. The investigation can thus develop momentum of its own; its material findings do not automatically settle the political question of treachery.
+
+The emperor can recall a delegation before its findings are delivered, including as part of a negotiated settlement. A prematurely stopped delegation produces only inconclusive but directional findings. It nevertheless incurs the **full financial cost**. Costs can be paid as the investigation proceeds, including from resources seized as illegal or bribes paid by the target to stop the investigation; the emperor generally expects such proceeds to fund it, but they are not guaranteed. If proceeds and the treasury are insufficient, grain must be diverted from other commitments. The consequences if diversion still cannot cover the obligation remain open.
+
+### Secret settlements and public explanations
+
+Concessions to avert or stop a delegation are secret, and the agreement itself is never acknowledged publicly. Publicly, the emperor announces that new evidence has surfaced and further investigation is no longer warranted, preserving the public principle that wrongdoing is always punished. As a simplifying game rule, such an agreement **can never be exposed**: other kings will typically suspect one, but do not know what concessions were made, and the price is never published. Kings may also mistakenly suspect a deal when genuinely exculpatory evidence caused the investigation to be dropped and no agreement existed.
+
+This secrecy rule applies to these settlements; it does not automatically make every other bribe, covert action, or false report undiscoverable. The exact political reactions to a withdrawal, suspected agreement, or imperial explanation remain to be designed. These delegations, negotiations, financing rules, and settlements are not yet implemented in the prototype.
+
 ## 6. Kings, influence, and force
 
 Regional kings have their own resources, interests, and political situations. Their behavior should not reduce to a single good/bad or loyal/disloyal switch. The envisioned influence engine can update factors such as:
@@ -144,6 +170,24 @@ These are directions for the model, not a finalized list of numeric attributes o
 The relationships between kings and the emperor, and among the kings themselves, likely need multiple dimensions rather than a single loyalty value. In particular, fear of the emperor and fear of the powerful king can affect which alliance a king chooses. How to represent these ties without making the first slice unnecessarily complex remains an open design question.
 
 For initial development, the agreed direction is an explicit influence model rather than a neural network: distinguish perceptions, update them as events occur, and let kings' personalities shape their decisions. The required dimensions and weights have not been settled. A learned model can be reconsidered later.
+
+### Directional perceptions and concrete ties
+
+Trust and perceived threat should be **distinct and directional**. A can trust B to keep a commitment while fearing B's power, or distrust B without seeing B as a serious threat. B's assessment of A need not match A's assessment of B. Willingness to support another leader in a particular dispute can depend on these perceptions, the leaders' interests and circumstances, and concrete ties; it need not be mutual or reducible to one shared alliance score. Fear can encourage accommodation or resistance depending on context, not always push in one direction.
+
+The preferred starting direction is to represent lasting ties through concrete circumstances, such as a loan, dependence on future help, obligations, or the possibility of exposure, rather than adding a general-purpose bond score. For example, a borrower may tend to support a lender despite limited trust. This fits the expected game, which may have few opportunities for socialization among kings. Concrete ties and coordinated behavior need not make support automatic.
+
+The player remains free to judge and act as emperor. The game may provide an **advisory assessment** of the emperor's trust in a king, but it does not control the player's judgment or choices and should reflect information available to the throne rather than reveal hidden thoughts. The existing distinction between kings' perceptions of imperial ability and willingness to act remains relevant.
+
+### General trust and remembered incidents
+
+The agreed starting model has **one general trust judgment in each direction**, supplemented by memories of significant incidents that inform judgments in relevant situations. It does not start with separate trust scores for every kind of conduct. This can represent A trusting B to honor a defensive promise while expecting B to misrepresent grain, without making trust symmetric.
+
+An incident can affect general trust, judgments in similar situations, or both, depending on the observer and the event. These effects need not agree. For example, A may learn that B underreported a harvest during a famine and interpret it as dishonesty or as a sign that B protects people under pressure. A might respect B's motive while still expecting B to conceal grain in a future crisis.
+
+Kings remember what they **believe** happened and the surrounding circumstances, not necessarily the hidden truth. A situation-specific impression can persist into later, similar situations. An old incident does not lose influence merely because time has passed; later experiences or evidence can change its significance. A king can revise an interpretation when new evidence arrives, but personality and circumstances affect the response, so even convincing evidence does not force an automatic correction.
+
+The exact representation, what makes an incident significant, how a king learns or misinterprets it, and how memories and general trust affect decisions remain open. No scales, weights, update rules, or decision formulas have been specified. This relationship model is not yet implemented in the prototype.
 
 Relative position matters as well as absolute welfare. A king might tolerate a policy that weakens all kings together, but resist one that leaves their own throne weaker relative to their peers, even if they are materially better off than before. Each king's perception of that risk can be shaped by personality and confidence in their ability to outmaneuver rivals. Confidence may be warranted by actual power or may be misplaced, for example by undervaluing a rival's advisors. The simulation should leave room for both rational and mistaken assessments without presuming that fear always leads to the same action.
 
@@ -203,7 +247,7 @@ The significance of a bribe being off the record is promising but **not decided*
 - It forms a separate unrecorded grain reserve that can fund covert action.
 - It does both.
 
-A private gift need not spell out an enforceable bargain: both sides may have expectations, and they may disagree about what was promised. Favoritism and hidden transfers may be politically damaging if discovered. The handling of separate reserves, secrecy, discovery, expectations, and accounting remains open.
+A private gift need not spell out an enforceable bargain: both sides may have expectations, and they may disagree about what was promised. Favoritism and hidden transfers may be politically damaging if discovered. The handling of separate reserves, secrecy, discovery, expectations, and accounting remains open, subject to the specific rule above that agreements to avert or stop an imperial delegation cannot be exposed.
 
 ## 10. Letters and commitments
 
@@ -256,7 +300,9 @@ The first experimental simulation and minimal browser interface have been implem
 - **Political legitimacy:** How do kings judge evidence, justice, safety, and benefits? How much agreement is necessary for the final outcome, and when is it assessed?
 - **Powerful king:** What covert coalition activity occurs over time, what evidence might exist, and how can the emperor slow or decisively end the threat?
 - **Influence and agency:** Which motivations are stable character traits, which change over time, and what actions can kings take independently?
+- **Relationships:** What makes an incident significant, and how do kings learn, interpret, remember, and revise it? How should general trust, relevant memories, perceived threat, concrete ties, relative power, and interests affect particular decisions and advisory assessments?
 - **Reports and investigation:** How are uncertainty and restricted access communicated? What are the costs, timing, detection risks, and evidentiary value of overt surveys, covert checks, and king-funded delegations for canals and grain production?
+- **Delegation confrontations:** How do threats, negotiations, evidence, discovery of other irregularities, recall, and within-season timing work in play? What happens if diverted grain still cannot cover the full financial obligation?
 - **Covert action:** Which reporting, evidence, rumor, and concealment options belong in the first playable slice, and what risks do they create?
 - **Bribes and patronage:** Is there a separate off-record reserve? What expectations do payments create, and how can secret transfers be detected?
 - **Letters:** How are authored statements combined, what counts as a commitment, and how can a recipient share or contest a letter?
@@ -265,4 +311,4 @@ The first experimental simulation and minimal browser interface have been implem
 
 ## 15. Suggested way to resume
 
-Playtest the experimental simulation and its provisional formulas. Then develop the political decisions and information-gathering actions needed to connect the seasonal economy to the planned scenario outcomes.
+Continue the relationship model by exploring which incidents kings learn and remember, and how those memories inform decisions. Then develop a concrete delegation confrontation and decide which political and information-gathering mechanics to prototype alongside the existing experimental simulation.
